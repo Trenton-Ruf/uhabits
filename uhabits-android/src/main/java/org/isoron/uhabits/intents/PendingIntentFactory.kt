@@ -207,4 +207,21 @@ class PendingIntentFactory
         data = Uri.parse(habit.uriString)
         putExtra("timestamp", timestamp.unixTime)
     }
+    
+    fun todoListClickTemplate(): PendingIntent =
+        getBroadcast(
+            context,
+            4,
+            Intent(context, WidgetReceiver::class.java).apply {
+                action = WidgetReceiver.ACTION_TODO_LIST_CLICK
+            },
+            getIntentTemplateFlags()
+        )
+
+    fun todoListClickFillIn(habit: Habit, timestamp: Timestamp) = Intent().apply {
+        data = Uri.parse(habit.uriString)
+        putExtra("habit", habit.id)
+        putExtra("timestamp", timestamp.unixTime)
+        action = WidgetReceiver.ACTION_TODO_LIST_CLICK
+    }
 }

@@ -124,6 +124,8 @@
     <string name="score_stack_widget" formatted="false">Score Stack Widget</string>
     <string name="history_stack_widget" formatted="false">History Stack Widget</string>
     <string name="streaks_stack_widget" formatted="false">Streaks Stack Widget</string>
+    <string name="todo_list">Todo list</string>
+    <string name="no_habits_due">No habits due today</string>
     <string name="best_streaks">Best streaks</string>
     <string name="every_day">Every day</string>
     <string name="every_week">Every week</string>

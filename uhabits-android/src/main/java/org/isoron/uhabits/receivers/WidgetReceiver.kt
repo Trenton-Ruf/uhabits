@@ -24,6 +24,7 @@ import android.content.Intent
 import android.util.Log
 import dagger.Component
 import org.isoron.uhabits.HabitsApplication
+import org.isoron.uhabits.activities.habits.list.ListHabitsActivity
 import org.isoron.uhabits.core.ui.widgets.WidgetBehavior
 import org.isoron.uhabits.inject.HabitsApplicationComponent
 import org.isoron.uhabits.intents.IntentParser.CheckmarkIntentData
@@ -95,6 +96,22 @@ class WidgetReceiver : BroadcastReceiver() {
                         data.timestamp
                     )
                 }
+                ACTION_TODO_LIST_CLICK -> {
+                    if (data!!.habit.isNumerical) {
+                        val editIntent = Intent(context, ListHabitsActivity::class.java).apply {
+                            action = ListHabitsActivity.ACTION_EDIT
+                            putExtra("habit", data.habit.id)
+                            putExtra("timestamp", data.timestamp.unixTime)
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        context.startActivity(editIntent)
+                    } else {
+                        controller.onToggleRepetition(
+                            data.habit,
+                            data.timestamp
+                        )
+                    }
+                }
                 ACTION_UPDATE_WIDGETS_VALUE -> {
                     widgetUpdater.updateWidgets()
                     widgetUpdater.scheduleStartDayWidgetUpdate()
@@ -116,6 +133,7 @@ class WidgetReceiver : BroadcastReceiver() {
         const val ACTION_DISMISS_REMINDER = "org.isoron.uhabits.ACTION_DISMISS_REMINDER"
         const val ACTION_REMOVE_REPETITION = "org.isoron.uhabits.ACTION_REMOVE_REPETITION"
         const val ACTION_TOGGLE_REPETITION = "org.isoron.uhabits.ACTION_TOGGLE_REPETITION"
+        const val ACTION_TODO_LIST_CLICK = "org.isoron.uhabits.ACTION_TODO_LIST_CLICK"
         const val ACTION_UPDATE_WIDGETS_VALUE = "org.isoron.uhabits.ACTION_UPDATE_WIDGETS_VALUE"
         private const val TAG = "WidgetReceiver"
         var lastReceivedIntent: Intent? = null

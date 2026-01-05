@@ -35,7 +35,7 @@ import org.isoron.uhabits.utils.InterfaceUtils.dpToPixels
 import java.util.ArrayList
 
 abstract class BaseWidgetProvider : AppWidgetProvider() {
-    private lateinit var habits: HabitList
+    protected lateinit var habits: HabitList
     lateinit var preferences: Preferences
         private set
     private lateinit var widgetPrefs: WidgetPreferences

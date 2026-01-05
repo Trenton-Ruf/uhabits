@@ -84,6 +84,7 @@ class WidgetUpdater
             updateWidgets(modifiedHabitId, StreakWidgetProvider::class.java)
             updateWidgets(modifiedHabitId, FrequencyWidgetProvider::class.java)
             updateWidgets(modifiedHabitId, TargetWidgetProvider::class.java)
+            updateWidgets(modifiedHabitId, TodoListWidgetProvider::class.java)
         }
     }
 
@@ -98,11 +99,27 @@ class WidgetUpdater
                 widgetPrefs.getHabitIdsFromWidgetId(w).contains(modifiedHabitId)
             }
         }
+        
+        // For TodoListWidget, we might want to update it regardless of specific habit ID association
+        // if the habit list changes (add/remove habit), but here we are triggered by CreateRepetitionCommand usually.
+        // TodoListWidget doesn't store habit IDs in preferences (it shows all due habits).
+        // So `widgetPrefs.getHabitIdsFromWidgetId(w)` might return empty or incorrect for TodoListWidget.
+        // However, TodoListWidgetProvider implementation of `getHabitsFromWidgetId` uses widgetPrefs.
+        // But TodoListWidget doesn't use `getHabitsFromWidgetId`.
+        // Let's check `TodoListWidgetProvider`.
+
+        // If provider is TodoListWidgetProvider, we should probably update all instances if a habit is modified
+        // because any habit could be in the list.
+        val finalWidgetIds = if (providerClass == TodoListWidgetProvider::class.java) {
+             widgetIds.toList()
+        } else {
+             modifiedWidgetIds
+        }
 
         context.sendBroadcast(
             Intent(context, providerClass).apply {
                 action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, modifiedWidgetIds.toIntArray())
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, finalWidgetIds.toIntArray())
             }
         )
     }
