@@ -213,6 +213,30 @@ class PendingIntentFactory
             context,
             4,
             Intent(context, WidgetReceiver::class.java).apply {
+                // We'll use this action for both list click (edit) AND button click (increment)
+                // The receiver will distinguish based on extras or action if we used different templates
+                // But for listview, we set ONE template on the listview.
+                // However, distinct fill-in intents can change the action.
+                // The issue is that setPendingIntentTemplate takes an ID.
+                // We need to be careful. ListView supports ONE template.
+                // But wait, RemoteViews setPendingIntentTemplate is per view ID inside the item layout?
+                // No, it's set on the collection view (R.id.todoListWidgetView).
+                // "When the user clicks on an item in the collection, the fillInIntent is combined with the pendingIntentTemplate"
+                // This means all clicks on any item in the list trigger the SAME PendingIntent, just with different extras.
+                // So we can't easily have two different click actions (edit vs increment) on the same list item using standard ListView widgets
+                // UNLESS we use a trick or if RemoteViews allows multiple templates on different child views of the item.
+                // Actually, `setPendingIntentTemplate` is called on the ListView id.
+                // Individual items can have `setOnClickFillInIntent` on their child views.
+                // But the template is shared.
+                // So the base Intent in the template must be the same.
+                // We can change the Action in the fillInIntent?
+                // "The fillInIntent ... can overwrite data in the base Intent..."
+                // However, typically the Action is part of the base intent structure that might not be fully replaceable or it is.
+                // Documentation says: "The fields that can be changed are: ... action ..." (actually action is NOT listed in some docs as fillable, but Component, Data, Type, Categories, Extras, ClipData are).
+                // Wait, Intent.fillIn documentation says: "The returned Intent has the same component and action as the original Intent..."
+                // So we CANNOT change the action in fillInIntent easily if the template already has one.
+                // BUT, if the template intent doesn't have an action, maybe we can set it?
+                // Or we use the same Action and distinguish by an Extra.
                 action = WidgetReceiver.ACTION_TODO_LIST_CLICK
             },
             getIntentTemplateFlags()
@@ -222,6 +246,13 @@ class PendingIntentFactory
         data = Uri.parse(habit.uriString)
         putExtra("habit", habit.id)
         putExtra("timestamp", timestamp.unixTime)
-        action = WidgetReceiver.ACTION_TODO_LIST_CLICK
+        putExtra("click_type", "edit")
+    }
+
+    fun todoListIncrementFillIn(habit: Habit, timestamp: Timestamp) = Intent().apply {
+        data = Uri.parse(habit.uriString)
+        putExtra("habit", habit.id)
+        putExtra("timestamp", timestamp.unixTime)
+        putExtra("click_type", "increment")
     }
 }

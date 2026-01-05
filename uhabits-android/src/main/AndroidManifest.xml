@@ -282,6 +282,15 @@
                     android:host="org.isoron.uhabits"
                     android:scheme="content" />
             </intent-filter>
+            <intent-filter>
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <action android:name="org.isoron.uhabits.ACTION_TODO_LIST_INCREMENT" />
+
+                <data
+                    android:host="org.isoron.uhabits"
+                    android:scheme="content" />
+            </intent-filter>
         </receiver>
 
         <!-- Locale/Tasker -->

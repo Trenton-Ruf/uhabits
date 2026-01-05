@@ -97,7 +97,14 @@ class WidgetReceiver : BroadcastReceiver() {
                     )
                 }
                 ACTION_TODO_LIST_CLICK -> {
-                    if (data!!.habit.isNumerical) {
+                    val clickType = intent.getStringExtra("click_type")
+                    if (clickType == "increment" && data!!.habit.isNumerical) {
+                        controller.onIncrement(
+                            data.habit,
+                            data.timestamp,
+                            1000 // Increment by 1.0 (stored as 1000)
+                        )
+                    } else if (data!!.habit.isNumerical) {
                         val editIntent = Intent(context, ListHabitsActivity::class.java).apply {
                             action = ListHabitsActivity.ACTION_EDIT
                             putExtra("habit", data.habit.id)

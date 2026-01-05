@@ -26,6 +26,7 @@ import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import org.isoron.uhabits.HabitsApplication
 import org.isoron.uhabits.R
+import org.isoron.uhabits.core.models.Entry
 import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.utils.DateUtils.Companion.getTodayWithOffset
 import org.isoron.uhabits.intents.IntentFactory
@@ -57,7 +58,10 @@ internal class TodoListRemoteViewsFactory(private val context: Context, intent: 
 
         if (habit.isNumerical) {
             val today = getTodayWithOffset()
-            val value = habit.computedEntries.get(today).value
+            var value = habit.computedEntries.get(today).value
+            if (value == Entry.UNKNOWN) {
+                value = 0
+            }
             val target = habit.targetValue
             val unit = habit.unit
             // Check for integer display to avoid unnecessary decimals
@@ -75,8 +79,15 @@ internal class TodoListRemoteViewsFactory(private val context: Context, intent: 
             val valueText = "$valueDisplay / $targetDisplay $unit"
             remoteViews.setTextViewText(R.id.habitValue, valueText)
             remoteViews.setViewVisibility(R.id.habitValue, View.VISIBLE)
+
+            // Setup increment button
+            remoteViews.setViewVisibility(R.id.incrementButton, View.VISIBLE)
+            val factory = PendingIntentFactory(context, IntentFactory())
+            val incrementIntent = factory.todoListIncrementFillIn(habit, today)
+            remoteViews.setOnClickFillInIntent(R.id.incrementButton, incrementIntent)
         } else {
             remoteViews.setViewVisibility(R.id.habitValue, View.GONE)
+            remoteViews.setViewVisibility(R.id.incrementButton, View.GONE)
         }
 
         val factory = PendingIntentFactory(context, IntentFactory())

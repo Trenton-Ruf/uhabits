@@ -58,6 +58,7 @@ class TodoListWidget(
         
         manager.notifyAppWidgetViewDataChanged(id, R.id.todoListWidgetView)
 
+        // Set pending intent template for the list click (edit habit)
         remoteViews.setPendingIntentTemplate(
             R.id.todoListWidgetView,
             pendingIntentFactory.todoListClickTemplate()

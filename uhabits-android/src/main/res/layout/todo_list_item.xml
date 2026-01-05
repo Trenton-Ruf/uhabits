@@ -47,4 +47,15 @@
         android:paddingStart="8dp"
         android:visibility="gone"/>
 
+    <ImageButton
+        android:id="@+id/incrementButton"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:src="@drawable/ic_action_add_dark"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:visibility="gone"
+        android:layout_marginStart="8dp"
+        android:contentDescription="@string/increment"
+        android:tint="#FFFFFF" />
+
 </LinearLayout>
